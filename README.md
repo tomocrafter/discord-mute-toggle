@@ -39,7 +39,8 @@ You can work around both without this project. Tested on Ubuntu 26.04 (GNOME) wi
 
 4. **Quit Discord completely (including the tray icon) and start it again.** Don't open the keybind settings. When Discord binds its shortcuts again, GNOME keeps the stored key, so Right Alt now toggles mute whether or not Discord has focus.
 
-Editing keybinds in Discord later makes it bind its shortcuts again and clears the stored ones. If that happens, repeat steps 2 to 4.
+> [!WARNING]
+> Editing keybinds in Discord later makes it bind its shortcuts again and clears the stored ones. If that happens, repeat steps 2 to 4.
 
 ## How it works
 
