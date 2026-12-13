@@ -6,6 +6,41 @@ Discord's global keybinds rely on X11 key grabs, so they stop working once you m
 
 Only the microphone is toggled (self mute). Deafen is left alone.
 
+## You may not need this anymore
+
+The new Rust-based Discord desktop client (2.x, "Phoenix") registers its keybinds through the XDG GlobalShortcuts portal, so global keybinds work on Wayland again. Two things still get in the way of a Right Alt mute toggle:
+
+- GNOME's portal won't take a modifier on its own, such as Right Alt.
+- Discord won't send a key without a modifier to the portal unless it can name it (an F14 key alone, for example, only gets a warning and is never registered).
+
+You can work around both without this project. Tested on Ubuntu 26.04 (GNOME) with Discord 2.0.101321:
+
+1. **Turn Right Alt into an unused key with hwdb.** F14 works well: xkb maps it to `XF86Launch5`, which GNOME doesn't use. (Avoid F13: it becomes `XF86Tools`, which GNOME uses to open Settings.) This applies to every USB keyboard, and Right Alt stops working as Alt.
+
+   ```
+   # /etc/udev/hwdb.d/90-ralt-to-f14.hwdb
+   evdev:input:b0003*
+    KEYBOARD_KEY_700e6=f14
+   ```
+
+   ```sh
+   sudo systemd-hwdb update
+   sudo udevadm trigger --subsystem-match=input --action=change
+   ```
+
+2. **In Discord, bind Toggle Mute to a combination you never press**, such as Ctrl+Shift+Alt+F12, and allow it in the GNOME dialog. Don't use a plain letter: Discord also handles its keybinds itself while it has focus, so that letter would toggle mute whenever you type it in Discord.
+
+3. **Replace the stored key** with the remapped Right Alt:
+
+   ```sh
+   dconf write /org/gnome/settings-daemon/global-shortcuts/discord/shortcuts \
+     "[('discord-toggle-mute', {'shortcuts': <['XF86Launch5']>, 'description': <'Toggle Mute'>})]"
+   ```
+
+4. **Quit Discord completely (including the tray icon) and start it again.** Don't open the keybind settings. When Discord binds its shortcuts again, GNOME keeps the stored key, so Right Alt now toggles mute whether or not Discord has focus.
+
+Editing keybinds in Discord later makes it bind its shortcuts again and clears the stored ones. If that happens, repeat steps 2 to 4.
+
 ## How it works
 
 ```
